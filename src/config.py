@@ -134,10 +134,6 @@ WINDOWS = {
 
 }
 
-# ============================================================
-# FILES
-# ============================================================
-
 SUPPORTED_FILE_TYPES = [
 
     ".shp"
@@ -145,3 +141,9 @@ SUPPORTED_FILE_TYPES = [
 ]
 
 IGNORE_LAYER = "Ignore"
+
+ORIENTATION = {
+
+    "default": "Auto"
+
+}
