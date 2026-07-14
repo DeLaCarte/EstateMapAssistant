@@ -9,6 +9,7 @@ Assign logical roles to scanned shapefiles.
 """
 
 import Tkinter as tk
+import tkMessageBox as messagebox
 
 import config
 
@@ -265,11 +266,76 @@ class LayerAssignment(object):
                     self.assignments[filename]
                 )
             )
+
+        if not self.validate_assignments():
+            return
         
+        print("[INFO] Validation successful.")
+
         self.result = True
 
         self.root.destroy()
 
+
+    # =======================================================
+    # VALIDATION
+    # =======================================================
+
+    def validate_assignments(self):
+        if not self.validate_required_layers():
+            return False
+
+        if not self.validate_duplicate_roles():
+            return False
+
+        if not self.validate_unassigned_layers():
+            return False
+
+        return True
+    
+    def validate_required_layers(self):
+        assigned = self.assignments.values()
+        required = config.MAP_TYPES[
+            self.map_type
+        ]["required_layers"]
+
+        for layer in required:
+            if layer not in assigned:
+                messagebox.showerror(
+                        "Validation Error",
+                        "Missing required layer: \n\n{}".format(layer)
+                    )
+                return False      
+        return True
+
+    def validate_duplicate_roles(self):
+        used = {}
+        for filename, role in self.assignments.items():
+            if role in ("Select Role...", config.IGNORE_LAYER):
+                continue
+            if role in used:
+                messagebox.showerror(
+                    "Validation Error",
+                    "Duplicate role assignment: \n\n'{}' assigned to both '{}' and '{}'.".format(
+                        role,
+                        used[role],
+                        filename
+                    )
+                ) 
+                return False
+            used[role] = filename
+        return True
+    
+    def validate_unassigned_layers(self):
+        for filename, role in self.assignments.items():
+            if role == "Select Role...":
+                messagebox.showerror(
+                    "Validation Error",
+                    "Unassigned layer: \n\n{}".format(filename)
+                )
+                return False
+        return True
+    
     # ========================================================
     # RUN
     # ========================================================
