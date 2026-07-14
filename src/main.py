@@ -31,7 +31,7 @@ from helpers import (
 )
 
 from project_setup import ProjectSetup
-
+from layer_assignment import LayerAssignment
 
 # ============================================================
 # MAIN
@@ -68,7 +68,11 @@ def main():
 
         setup = ProjectSetup()
         if setup.run():
-            print("[INFO] Project Setup Completed.")
+            assignment = LayerAssignment(
+                setup.scanned_files,
+                "inventory"
+            )
+            assignment.run()
         else:
             print("[INFO] Project Setup Cancelled.")
 
