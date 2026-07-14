@@ -8,6 +8,11 @@ Project Setup window.
 ============================================================
 """
 
+
+import os
+import tkFileDialog
+
+import globals
 import Tkinter as tk
 
 import config
@@ -210,7 +215,23 @@ class ProjectSetup(object):
 
     def browse_folder(self):
 
-        pass
+        folder = tkFileDialog.askdirectory(
+
+            initialdir=globals.project_folder or os.getcwd(),
+
+            title="Select Project Folder"
+
+        )
+
+        if not folder:
+            return
+
+        globals.project_folder = folder
+
+        self.folder_var.set(folder)
+
+        print("[OK] Project folder:")
+        print(folder)
 
     def scan_folder(self):
 
