@@ -2,75 +2,72 @@
 """
 ============================================================
 Estate Map Assistant
-Version : 1.0.0
-Author  : Darren McGranham
+main.py
+
+Application entry point.
 ============================================================
-
-Main entry point of the application.
-
-Workflow
---------
-1. Load configuration
-2. Initialize ArcMap objects
-3. Open Project Setup
-4. Load user-selected layers
-5. Launch Block Selector
 """
 
+import os
 import sys
+
+# ------------------------------------------------------------
+# Allow importing local modules
+# ------------------------------------------------------------
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+if CURRENT_DIR not in sys.path:
+    sys.path.append(CURRENT_DIR)
 
 import arcpy
 
 import config
 import globals
 
-from helper import (
+from helpers import (
     initialize_arcmap,
     validate_map
 )
 
 from project_setup import ProjectSetup
 
-from block_selector import BlockSelector
 
+# ============================================================
+# MAIN
+# ============================================================
 
 def main():
-    """Application entry point."""
+    """
+    Application entry point.
+    """
 
     try:
 
         print("=" * 60)
-        print("Estate Map Assistant v{}".format(config.VERSION))
+        print(config.APP_TITLE)
         print("=" * 60)
 
-        # --------------------------------------------------
+        # ----------------------------------------------------
         # Initialize ArcMap
-        # --------------------------------------------------
+        # ----------------------------------------------------
 
         initialize_arcmap()
+        print("[OK] ArcMap initialized.")
 
-        # --------------------------------------------------
-        # Validate MXD
-        # --------------------------------------------------
+        # ----------------------------------------------------
+        # Validate current MXD
+        # ----------------------------------------------------
 
         validate_map()
+        print("[OK] MXD validated.")
 
-        # --------------------------------------------------
-        # Project Setup
-        # --------------------------------------------------
+        # ----------------------------------------------------
+        # Open Project Setup
+        # ----------------------------------------------------
 
         setup = ProjectSetup()
-
-        if not setup.run():
-            print("Project setup cancelled.")
-            return
-
-        # --------------------------------------------------
-        # Main UI
-        # --------------------------------------------------
-
-        app = BlockSelector()
-        app.run()
+        setup.run()
 
     except Exception as e:
 
@@ -79,8 +76,13 @@ def main():
 
     finally:
 
-        del globals.mxd
+        globals.mxd = None
+        globals.df = None
 
+
+# ============================================================
+# PROGRAM START
+# ============================================================
 
 if __name__ == "__main__":
     main()
