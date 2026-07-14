@@ -72,7 +72,9 @@ def main():
                 setup.scanned_files,
                 "inventory"
             )
-            assignment.run()
+            if assignment.run():
+                print("[INFO] Assignment Received.")
+                print(assignment.assignments)
         else:
             print("[INFO] Project Setup Cancelled.")
 

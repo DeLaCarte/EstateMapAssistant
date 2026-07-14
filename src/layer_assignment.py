@@ -34,6 +34,8 @@ class LayerAssignment(object):
 
         self.role_vars = {}
 
+        self.assignments = {}
+
         self.create_widgets()
 
     # ========================================================
@@ -74,7 +76,7 @@ class LayerAssignment(object):
 
             self.root,
 
-            text="Map Type",
+            text="Current Map Type",
 
             font=("Arial", 10, "bold")
 
@@ -245,9 +247,26 @@ class LayerAssignment(object):
 
     def load_layers(self):
 
-        self.result = True
+        self.assignments = {}
 
-        print("[INFO] Load Layers clicked.")
+        for filename, var in self.role_vars.items():
+            
+            self.assignments[filename] = var.get()
+        
+        print("=" * 50)
+        print("Layer Assignments")
+        print("=" * 50)
+
+        for filename in sorted(self.assignments.keys()):
+
+            print(
+                "{:<25} -> {}".format(
+                    filename,
+                    self.assignments[filename]
+                )
+            )
+        
+        self.result = True
 
         self.root.destroy()
 
