@@ -36,16 +36,22 @@ class ProjectSetup(object):
         )
 
         self.create_widgets()
+        self.scanned_files = []
 
     # ========================================================
     # UI
     # ========================================================
 
     def create_widgets(self):
-
-        # ----------------------------------------------------
-        # Title
-        # ----------------------------------------------------
+        
+        self.create_title()
+        self.create_map_type()
+        self.create_project_folder()
+        self.create_file_list()
+        self.create_buttons()
+        self.create_footer()
+    
+    def create_title(self):
 
         title = tk.Label(
 
@@ -59,9 +65,11 @@ class ProjectSetup(object):
 
         title.pack(pady=15)
 
-        # ----------------------------------------------------
-        # Map Type
-        # ----------------------------------------------------
+    # ----------------------------------------------------
+    # Map Type
+    # ----------------------------------------------------
+
+    def create_map_type(self):
 
         tk.Label(
 
@@ -73,33 +81,25 @@ class ProjectSetup(object):
 
         ).pack()
 
-        self.map_type = tk.StringVar()
-
-        first_map = sorted(config.MAP_TYPES.keys())[0]
-
-        self.map_type.set(first_map)
-
-        options = []
+        self.map_types={}
+        options = [] # Changed from {} to []
 
         for key in sorted(config.MAP_TYPES.keys()):
 
-            options.append(key)
+            display = config.MAP_TYPES[key]["display_name"]
+            self.map_types[display] = key
+            options.append(display)
 
-        self.map_menu = tk.OptionMenu(
-
+        self.map_type_var = tk.StringVar()
+        self.map_type_var.set(options[0])
+        self.map_type_menu = tk.OptionMenu(
             self.root,
-
-            self.map_type,
-
+            self.map_type_var, # Changed from self.map_type to self.map_type_var
             *options
-
         )
+        self.map_type_menu.pack(pady=5)
 
-        self.map_menu.pack(pady=5)
-
-        # ----------------------------------------------------
-        # Project Folder
-        # ----------------------------------------------------
+    def create_project_folder(self):
 
         tk.Label(
 
@@ -123,7 +123,9 @@ class ProjectSetup(object):
 
             textvariable=self.folder_var,
 
-            width=45
+            width=60,
+
+            state="readonly"
 
         )
 
@@ -133,7 +135,7 @@ class ProjectSetup(object):
 
             folder_frame,
 
-            text="Browse",
+            text="Browse...",
 
             width=10,
 
@@ -143,9 +145,11 @@ class ProjectSetup(object):
 
         self.browse_button.pack(side="left")
 
-        # ----------------------------------------------------
-        # Shapefile List
-        # ----------------------------------------------------
+    # ----------------------------------------------------
+    # Shapefile List
+    # ----------------------------------------------------
+
+    def create_file_list(self):
 
         tk.Label(
 
@@ -176,10 +180,11 @@ class ProjectSetup(object):
             "(no files scanned)"
 
         )
+    # ----------------------------------------------------
+    # Buttons
+    # ----------------------------------------------------
 
-        # ----------------------------------------------------
-        # Buttons
-        # ----------------------------------------------------
+    def create_buttons(self):
 
         self.scan_button = tk.Button(
 
@@ -203,11 +208,32 @@ class ProjectSetup(object):
 
             width=20,
 
+            state="disabled",
+
             command=self.next_page
 
         )
 
         self.next_button.pack()
+
+    # ----------------------------------------------------
+    # Footer
+    # ----------------------------------------------------
+
+    def create_footer(self):
+        footer = tk.Label(
+
+            self.root,
+
+            text="Made by DeLaCarté",
+            fg="gray",
+            font=("Arial", 8)
+        )
+
+        footer.pack(
+            side="bottom", 
+            pady=8
+        )
 
     # ========================================================
     # Placeholders
@@ -235,7 +261,43 @@ class ProjectSetup(object):
 
     def scan_folder(self):
 
-        pass
+        folder = globals.project_folder
+
+        if not folder:
+            print("[ERROR] No project folder selected.")
+            return
+        
+        if not os.path.isdir(folder):
+            print("[ERROR] Project folder does not exist.")
+            return
+        
+        self.file_listbox.delete(0, tk.END)
+
+        self.scanned_files = []
+
+        for filename in sorted(os.listdir(folder)):
+
+            if filename.lower().endswith(".shp"):
+
+                self.scanned_files.append(filename)
+
+                self.file_listbox.insert(
+                    tk.END,
+
+                    filename
+
+                )
+        if not self.scanned_files:
+
+            self.file_listbox.insert(
+                tk.END,
+                "(no shapefiles found)"
+
+            )
+
+        print("[INFO] {} shapefile(s) found.".format(
+            len(self.scanned_files)
+        ))
 
     def next_page(self):
 
