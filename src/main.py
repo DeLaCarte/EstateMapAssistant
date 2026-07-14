@@ -24,7 +24,7 @@ import arcpy
 import config
 import globals
 
-from helpers import (
+from helper import (
     initialize_arcmap,
     validate_map
 )
