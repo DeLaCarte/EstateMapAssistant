@@ -67,7 +67,10 @@ def main():
         # ----------------------------------------------------
 
         setup = ProjectSetup()
-        setup.run()
+        if setup.run():
+            print("[INFO] Project Setup Completed.")
+        else:
+            print("[INFO] Project Setup Cancelled.")
 
     except Exception as e:
 

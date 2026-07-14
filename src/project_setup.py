@@ -35,8 +35,9 @@ class ProjectSetup(object):
             config.WINDOWS["resizable"]
         )
 
-        self.create_widgets()
         self.scanned_files = []
+        self.result = False
+        self.create_widgets()
 
     # ========================================================
     # UI
@@ -299,9 +300,19 @@ class ProjectSetup(object):
             len(self.scanned_files)
         ))
 
+        if self.scanned_files:
+
+            self.next_button.config(state="normal")
+
+        else:
+
+            self.next_button.config(state="disabled")
+
     def next_page(self):
 
-        pass
+        self.result = True
+        print("[INFO] Opening Layer Assignment...")
+        self.root.destroy()
 
     # ========================================================
     # Run
@@ -310,3 +321,4 @@ class ProjectSetup(object):
     def run(self):
 
         self.root.mainloop()
+        return self.result
