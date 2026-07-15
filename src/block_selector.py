@@ -15,6 +15,9 @@ import Tkinter as tk
 
 import config
 import globals
+import arcpy
+
+from helpers import get_layer
 
 class BlockSelector(object):
 
@@ -34,9 +37,14 @@ class BlockSelector(object):
         self.root.geometry("{}x{}".format(width, height))
         self.root.resizable(False, False)
 
+        self.result = False
+
+        self.blocks = []
+
+        self.load_blocks()
+
         self.create_widgets()
 
-        self.result = False
 
     # ========================================================
     # UI
@@ -110,18 +118,16 @@ class BlockSelector(object):
 
         self.block_var = tk.StringVar()
 
-        self.block_var.set("Loading...")
+        if self.blocks:
+            self.block_var.set(self.blocks[0])
+        else:
+            self.block_var.set("(No blocks)")
 
-        self.block_menu = tk.OptionMenu(
-
+        self.block_menu = tk.OptionMenu(   
             self.root,
-
             self.block_var,
-
-            "Loading..."
-
+            *self.blocks
         )
-
         self.block_menu.config(width=20)
 
         self.block_menu.pack(pady=(5, 20))
@@ -293,3 +299,34 @@ class BlockSelector(object):
         self.root.mainloop()
 
         return self.result
+    
+    # ========================================================
+    # LOAD BLOCKS
+    # ========================================================
+
+    def load_blocks(self):
+        """
+        Load BLOCK_ID values from the BLOCK BOUNDARY layer.
+        """
+
+        layer = get_layer("BLOCK BOUNDARY")
+
+        if layer is None:
+            print("[ERROR] BLOCK BOUNDARY layer not found.")
+            return
+        
+        field = "BLOCK_ID"
+
+        values = set()
+
+        with arcpy.da.SearchCursor(
+            layer,
+            [field]
+        ) as cursor:
+            for row in cursor:
+                if row[0]:
+                    values.add(str(row[0]))
+
+        self.blocks = sorted(values)
+
+        print("[INFO] {} blocks found.".format(len(self.blocks)))
