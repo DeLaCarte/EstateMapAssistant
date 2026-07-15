@@ -32,6 +32,7 @@ from helpers import (
 
 from project_setup import ProjectSetup
 from layer_assignment import LayerAssignment
+from block_selector import BlockSelector
 
 # ============================================================
 # MAIN
@@ -67,16 +68,32 @@ def main():
         # ----------------------------------------------------
 
         setup = ProjectSetup()
-        if setup.run():
-            assignment = LayerAssignment(
-                setup.scanned_files,
-                "inventory"
-            )
-            if assignment.run():
-                print("[INFO] Assignment Received.")
-                print(assignment.assignments)
-        else:
-            print("[INFO] Project Setup Cancelled.")
+        if not setup.run():
+            print("[INFO] Project setup canceled.")
+            return
+        
+        # ----------------------------------------------------
+        # Layer Assignment
+        # ----------------------------------------------------
+
+        assignment = LayerAssignment(
+            setup.scanned_files,
+            globals.current_map_type
+        )
+
+        if not assignment.run():
+            print("[INFO] Layer assignment canceled.")
+            return
+        
+        print("[INFO] Assignments Received.")
+
+        # ----------------------------------------------------
+        # Block Selector
+        # ----------------------------------------------------
+
+        selector = BlockSelector()
+
+        selector.run()
 
     except Exception as e:
 

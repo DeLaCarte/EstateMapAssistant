@@ -82,8 +82,13 @@ class ProjectSetup(object):
 
         ).pack()
 
-        self.map_types={}
-        options = [] # Changed from {} to []
+        self.map_types={
+            "Inventory": "inventory",
+            "Road Repair": "road_repair",
+            "Restacked Area": "restacked_area"
+        }
+
+        options = []
 
         for key in sorted(config.MAP_TYPES.keys()):
 
@@ -95,7 +100,7 @@ class ProjectSetup(object):
         self.map_type_var.set(options[0])
         self.map_type_menu = tk.OptionMenu(
             self.root,
-            self.map_type_var, # Changed from self.map_type to self.map_type_var
+            self.map_type_var,
             *options
         )
         self.map_type_menu.pack(pady=5)
@@ -310,10 +315,20 @@ class ProjectSetup(object):
 
     def next_page(self):
 
-        self.result = True
-        print("[INFO] Opening Layer Assignment...")
-        self.root.destroy()
+        #store selected map type
+        globals.current_map_type = self.map_types[
+            self.map_type_var.get()
+        ]
 
+        self.result = True
+
+        print("[INFO] Opening layer assignment...")
+        print("[INFO] Map Type: {}".format(
+            globals.current_map_type
+        ))
+
+        self.root.destroy()
+        
     # ========================================================
     # Run
     # ========================================================
