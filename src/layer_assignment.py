@@ -7,12 +7,17 @@ layer_assignment.py
 Assign logical roles to scanned shapefiles.
 ============================================================
 """
-
+import os
+import globals
 import Tkinter as tk
 import tkMessageBox as messagebox
 
 import config
 
+from helpers import (
+    add_layer,
+    refresh_map,
+)
 
 class LayerAssignment(object):
 
@@ -248,34 +253,42 @@ class LayerAssignment(object):
 
     def load_layers(self):
 
+        # Store assignments
         self.assignments = {}
 
         for filename, var in self.role_vars.items():
             
             self.assignments[filename] = var.get()
         
-        print("=" * 50)
-        print("Layer Assignments")
-        print("=" * 50)
-
-        for filename in sorted(self.assignments.keys()):
-
-            print(
-                "{:<25} -> {}".format(
-                    filename,
-                    self.assignments[filename]
-                )
-            )
-
+        # Validate assignments
         if not self.validate_assignments():
             return
-        
-        print("[INFO] Validation successful.")
 
+        print("[INFO] Loading layers...")
+
+        # Load Layers
+        for filename, role in sorted(self.assignments.items()):
+
+            if role == config.IGNORE_LAYER:
+                continue
+
+            full_path = os.path.join(
+                globals.project_folder,
+                filename
+            )
+
+            print("[INFO] {}".format(role))
+
+            add_layer(
+                full_path,
+                role
+            )
+
+        # Refresh ArcMap
+        refresh_map()
+        print("[INFO] All layers loaded.")
         self.result = True
-
         self.root.destroy()
-
 
     # =======================================================
     # VALIDATION
