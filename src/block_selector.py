@@ -13,11 +13,13 @@ layers have been loaded into ArcMap.
 
 import Tkinter as tk
 
+#temp
+import tkMessageBox as messagebox
+
 import config
 import globals
 import arcpy
-
-from helpers import get_layer
+import helpers
 
 class BlockSelector(object):
 
@@ -38,13 +40,9 @@ class BlockSelector(object):
         self.root.resizable(False, False)
 
         self.result = False
-
         self.blocks = []
-
         self.load_blocks()
-
         self.create_widgets()
-
 
     # ========================================================
     # UI
@@ -96,7 +94,7 @@ class BlockSelector(object):
 
             self.root,
 
-            text=config.MAP_TYPES["inventory"]["display_name"]
+            text=config.MAP_TYPES[globals.current_map_type]["display_name"]
 
         ).pack(pady=(0, 15))
 
@@ -226,6 +224,73 @@ class BlockSelector(object):
 
         ).pack(side="left", padx=10)
 
+    # =======================================================
+    # APPLY DEFINITION QUERIES
+    # =======================================================
+
+    def apply_definition_queries(self):
+        block = self.block_var.get()
+        print("[INFO] Applying block: {}".format(block))
+
+        layer_roles = config.MAP_TYPES[
+            globals.current_map_type
+        ]["filter_layers"]
+
+        for role in layer_roles:
+            layer = helpers.get_layer(role)
+
+            if layer is None:
+                continue
+                
+            layer.definitionQuery = (
+                "BLOCK_ID = '{}'".format(block)
+            )
+
+            print("[OK] {}".format(role))
+
+    # ======================================================
+    # UPDATE SUBTITLE
+    # ======================================================
+
+    def update_subtitle(self):
+        subtitle = helpers.get_layout_element(
+            config.LAYOUT["subtitle"]
+        )
+            
+        if subtitle:
+            subtitle.text = self.block_var.get()
+
+    # ========================================================
+    # LOAD BLOCKS
+    # ========================================================
+
+    def load_blocks(self):
+        """
+        Load BLOCK_ID values from the BLOCK BOUNDARY layer.
+        """
+
+        layer = helpers.get_layer("BLOCK BOUNDARY")
+
+        if layer is None:
+            print("[ERROR] BLOCK BOUNDARY layer not found.")
+            return
+        
+        field = "BLOCK_ID"
+
+        values = set()
+
+        with arcpy.da.SearchCursor(
+            layer,
+            [field]
+        ) as cursor:
+            for row in cursor:
+                if row[0]:
+                    values.add(str(row[0]))
+
+        self.blocks = sorted(values)
+
+        print("[INFO] {} blocks found.".format(len(self.blocks)))
+
     # ========================================================
     # BUTTONS
     # ========================================================
@@ -283,8 +348,10 @@ class BlockSelector(object):
     # ========================================================
 
     def apply_block(self):
-
-        print("[INFO] Apply Block clicked.")
+       self.apply_definition_queries()
+       self.update_subtitle()
+       helpers.refresh_map()
+       print("[INFO] Block applied.")
 
     def reset_map(self):
 
@@ -299,34 +366,3 @@ class BlockSelector(object):
         self.root.mainloop()
 
         return self.result
-    
-    # ========================================================
-    # LOAD BLOCKS
-    # ========================================================
-
-    def load_blocks(self):
-        """
-        Load BLOCK_ID values from the BLOCK BOUNDARY layer.
-        """
-
-        layer = get_layer("BLOCK BOUNDARY")
-
-        if layer is None:
-            print("[ERROR] BLOCK BOUNDARY layer not found.")
-            return
-        
-        field = "BLOCK_ID"
-
-        values = set()
-
-        with arcpy.da.SearchCursor(
-            layer,
-            [field]
-        ) as cursor:
-            for row in cursor:
-                if row[0]:
-                    values.add(str(row[0]))
-
-        self.blocks = sorted(values)
-
-        print("[INFO] {} blocks found.".format(len(self.blocks)))

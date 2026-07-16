@@ -63,20 +63,6 @@ def validate_map():
             "No Data Frame found in the current MXD."
         )
 
-
-# ============================================================
-# REFRESH
-# ============================================================
-
-def refresh():
-    """
-    Refresh ArcMap.
-    """
-
-    arcpy.RefreshTOC()
-    arcpy.RefreshActiveView()
-
-
 # ============================================================
 # SQL
 # ============================================================
@@ -132,46 +118,27 @@ def get_dataframe():
 # ============================================================
 # LAYER MANAGEMENT
 # ============================================================
-def add_layer(layer_path, layer_name):
+def add_layer(layer_path, layer_name): 
     """
     Add a shapefile into the current ArcMap document.
-
-    Parameters:
-    ----------
-        layer_path : str
-            Full path to the shapefile.
-
-        layer_name : str
-            Name to display inside ArcMap.
-
-    Returns:
-    -------
-        arcpy.mapping.Layer
-            The newly added layer.
     """
 
-    # Create layer object
     layer = arcpy.mapping.Layer(layer_path)
 
-
-    # Add layer to current dataframe
     arcpy.mapping.AddLayer(
         globals.df,
         layer,
         "AUTO_ARRANGE"
     )
 
-    # Rename layer
     layer.name = layer_name
-
-    # Store reference
     globals.layers[layer_name] = layer
-    print("[OK] Added layer: {}".format(layer_name))
+    refresh_map()
     return layer
 
 def get_layer(layer_name):
     """
-    Return a previously added layer.
+    Return a layer by name.
     """
     return globals.layers.get(layer_name)
 

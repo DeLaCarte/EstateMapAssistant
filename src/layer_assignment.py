@@ -11,6 +11,7 @@ import os
 import globals
 import Tkinter as tk
 import tkMessageBox as messagebox
+from progress_dialog import ProgressDialog
 
 import config
 
@@ -253,20 +254,24 @@ class LayerAssignment(object):
 
     def load_layers(self):
 
+        progress = ProgressDialog()
+
+        progress.set_status("Preparing layer loading...")
+
         # Store assignments
         self.assignments = {}
 
         for filename, var in self.role_vars.items():
-            
             self.assignments[filename] = var.get()
-        
+
         # Validate assignments
         if not self.validate_assignments():
             return
 
-        print("[INFO] Loading layers...")
-
+        # -----------------------------------------
         # Load Layers
+        # -----------------------------------------
+
         for filename, role in sorted(self.assignments.items()):
 
             if role == config.IGNORE_LAYER:
@@ -277,17 +282,58 @@ class LayerAssignment(object):
                 filename
             )
 
-            print("[INFO] {}".format(role))
+            progress.set_status(
+                "Loading {}...".format(role)
+            )
 
-            add_layer(
+            progress.log(
+                "Loading {}...".format(role)
+            )
+
+            progress.set_status(
+                "Loading {}...".format(role)
+            )
+
+            progress.log(
+                "About to call add_layer()"
+            )
+
+            layer = add_layer(
                 full_path,
                 role
             )
 
-        # Refresh ArcMap
+            progress.set_status(
+                "Loading {}...".format(role)
+            )
+
+            progress.log(
+                "Returned from add_layer()"
+            )
+
+            progress.set_status(
+                "Loading {}...".format(role)
+            )
+
+            progress.log(
+                "Loaded {}".format(layer.name)
+            )
+
         refresh_map()
-        print("[INFO] All layers loaded.")
+
+        progress.finish(
+            "Opening Block Selector..."
+        )
+
+        progress.root.after(
+            800,
+            progress.close
+        )
+
+        progress.root.wait_window()
+
         self.result = True
+
         self.root.destroy()
 
     # =======================================================
