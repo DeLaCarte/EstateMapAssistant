@@ -307,36 +307,24 @@ class LayerAssignment(object):
                 "Loaded {}".format(filename)
             )
 
-        # ----------------------------------------------------
         # Rename Layers
-        # ----------------------------------------------------
-
         progress.set_status(
             "Renaming layers..."
         )
-
         rename_loaded_layers(
             self.assignments
         )
-
         progress.log(
             "All layers renamed."
         )
 
-        # ----------------------------------------------------
         # Refresh
-        # ----------------------------------------------------
-
         progress.set_status(
             "Refreshing ArcMap..."
         )
-
         refresh_map()
 
-        # ----------------------------------------------------
         # Finish
-        # ----------------------------------------------------
-
         progress.finish(
             "Opening Block Selector..."
         )
