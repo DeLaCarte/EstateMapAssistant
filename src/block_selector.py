@@ -260,6 +260,23 @@ class BlockSelector(object):
         if subtitle:
             subtitle.text = self.block_var.get()
 
+    # Zoom to Block
+    def zoom_to_block(self):
+        """
+        Zoom the active Data Frame to the selected block.
+        """
+
+        layer = helpers.get_layer("BLOCK BOUNDARY")
+
+        if layer is None:
+            print("[ERROR] BLOCK BOUNDARY layer not found.")
+            return
+        
+        helpers.zoom_to_layer(layer)
+
+    def auto_scale(self):
+        helpers.auto_scale()
+    
     # ========================================================
     # LOAD BLOCKS
     # ========================================================
@@ -350,11 +367,12 @@ class BlockSelector(object):
     def apply_block(self):
        self.apply_definition_queries()
        self.update_subtitle()
+       self.zoom_to_block()
+       self.auto_scale()
        helpers.refresh_map()
        print("[INFO] Block applied.")
 
     def reset_map(self):
-
         print("[INFO] Reset Map clicked.")
 
     # ========================================================

@@ -202,3 +202,29 @@ def refresh_map():
 
     arcpy.RefreshTOC()
     arcpy.RefreshActiveView()
+
+# Map
+
+def zoom_to_layer(layer):
+    """
+    Zoom the current Data Frame to the selected layer.
+    """
+    globals.df.extent = layer.getExtent()
+    
+    refresh_map()
+
+def auto_scale():
+    """
+    Round the current Data Frame scale to the nearest predefined scale.
+    """
+
+    current_scale = globals.df.scale
+
+    rounded_scale = int(round(current_scale / 100.0)*100)
+
+    globals.df.scale = rounded_scale
+
+    print("[INFO] Current Scale: {}".format(current_scale))
+    print("[INFO] Rounded Scale: {}".format(rounded_scale))
+
+    refresh_map()
