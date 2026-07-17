@@ -17,6 +17,7 @@ import config
 
 from helpers import (
     add_layer,
+    rename_loaded_layers,
     refresh_map,
 )
 
@@ -254,23 +255,34 @@ class LayerAssignment(object):
 
     def load_layers(self):
 
-        progress = ProgressDialog()
+        # ----------------------------------------------------
+        # Store Assignments
+        # ----------------------------------------------------
 
-        progress.set_status("Preparing layer loading...")
-
-        # Store assignments
         self.assignments = {}
 
         for filename, var in self.role_vars.items():
+
             self.assignments[filename] = var.get()
 
-        # Validate assignments
+        # ----------------------------------------------------
+        # Validate
+        # ----------------------------------------------------
+
         if not self.validate_assignments():
             return
 
-        # -----------------------------------------
+        # ----------------------------------------------------
+        # Progress Dialog
+        # ----------------------------------------------------
+
+        progress = ProgressDialog()
+
+        progress.set_status("Preparing...")
+
+        # ----------------------------------------------------
         # Load Layers
-        # -----------------------------------------
+        # ----------------------------------------------------
 
         for filename, role in sorted(self.assignments.items()):
 
@@ -286,40 +298,44 @@ class LayerAssignment(object):
                 "Loading {}...".format(role)
             )
 
-            progress.log(
-                "Loading {}...".format(role)
-            )
-
-            progress.set_status(
-                "Loading {}...".format(role)
-            )
-
-            progress.log(
-                "About to call add_layer()"
-            )
-
-            layer = add_layer(
+            add_layer(
                 full_path,
                 role
             )
 
-            progress.set_status(
-                "Loading {}...".format(role)
-            )
-
             progress.log(
-                "Returned from add_layer()"
+                "Loaded {}".format(filename)
             )
 
-            progress.set_status(
-                "Loading {}...".format(role)
-            )
+        # ----------------------------------------------------
+        # Rename Layers
+        # ----------------------------------------------------
 
-            progress.log(
-                "Loaded {}".format(layer.name)
-            )
+        progress.set_status(
+            "Renaming layers..."
+        )
+
+        rename_loaded_layers(
+            self.assignments
+        )
+
+        progress.log(
+            "All layers renamed."
+        )
+
+        # ----------------------------------------------------
+        # Refresh
+        # ----------------------------------------------------
+
+        progress.set_status(
+            "Refreshing ArcMap..."
+        )
 
         refresh_map()
+
+        # ----------------------------------------------------
+        # Finish
+        # ----------------------------------------------------
 
         progress.finish(
             "Opening Block Selector..."

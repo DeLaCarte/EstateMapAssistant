@@ -7,7 +7,7 @@ helpers.py
 Common helper functions shared throughout the application.
 ============================================================
 """
-
+import os
 import arcpy
 
 import globals
@@ -141,6 +141,55 @@ def get_layer(layer_name):
     Return a layer by name.
     """
     return globals.layers.get(layer_name)
+
+def rename_loaded_layers(assignments, progress=None):
+    
+    """
+    Rename loaded ArcMap layers according to user's
+    role assignments.
+
+    Parameters
+    ----------
+    assignments : dict
+
+        Example:    
+    
+        {
+            "block.shp": "BLOCK BOUNDARY",
+            "road.shp" : "ROAD"
+        }
+    """
+    globals.layers.clear()
+    layers = arcpy.mapping.ListLayers(
+        globals.mxd,
+        "",
+        globals.df
+    )
+
+    if progress:
+        progress.log("Searching MXD. . .")
+
+    if progress:
+        progress.log(
+            "{} layer(s) found.".format(
+                len(layers)
+            )
+        )
+ 
+    for layer in layers:
+        current_name = layer.name.lower()
+        for filename, role in assignments.items():
+            if role == config.IGNORE_LAYER:
+                continue
+
+            expected_name = os.path.splitext(
+                filename
+            )[0].lower()
+
+            if current_name == expected_name:
+                layer.name = role
+                globals.layers[role] = layer
+                break
 
 # ============================================================
 # REFRESH
