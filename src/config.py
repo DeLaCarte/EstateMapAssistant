@@ -89,13 +89,50 @@ MAP_TYPES = {
 
 LAYOUT = {
 
-    "subtitle": "BLOCK_DETAILS",
-    "map_frame": "Layers",
-    "title": "MAP_TITLE",
-    "north_arrow": "North Arrow",
-    "scale_text": "Scale Text",
-    "legend": "Legend"
+    "default": "landscape",
 
+    "elements": {
+        "MAP_TITLE_NAME": "MAP_TITLE",
+        "SUBTITLE_NAME": "BLOCK_DETAILS",
+        "MAP_FRAME": "Layers",
+        "NORTH_ARROW_NAME": "North Arrow",
+        "SCALE_TEXT_NAME": "Scale Text",
+        "LEGEND_NAME": "Legend"
+    },
+
+    "layouts": {
+        "landscape": {
+            "data_frame": {
+                "x": 1.0,
+                "y": 1.0,
+                "width": 27.7,
+                "height": 19.0
+            },
+        
+            "elements":{
+                "MAP_TITLE_NAME": (1.1928, 18.8574),
+                "NORTH_ARROW_NAME": (27.4881, 18.5391),
+                "SCALE_TEXT_NAME": (27.1282, 18.0438),
+                "LEGEND_NAME": (21.6524, 1.2194)
+            }
+        },
+        
+        "portrait": {
+            "data_frame": {
+                "x": 1.0,
+                "y": 1.0,
+                "width": 19.0,
+                "height": 27.7
+                },
+        
+            "elements":{
+                "MAP_TITLE_NAME": (1.1928, 27.5789),
+                "NORTH_ARROW_NAME": (18.9708, 27.3189),
+                "SCALE_TEXT_NAME": (18.6109, 26.8236),
+                "LEGEND_NAME": (12.9585, 1.0956)
+            }
+        }
+    }
 }
 
 # ============================================================
@@ -141,9 +178,3 @@ SUPPORTED_FILE_TYPES = [
 ]
 
 IGNORE_LAYER = "Ignore"
-
-ORIENTATION = {
-
-    "default": "Auto"
-
-}

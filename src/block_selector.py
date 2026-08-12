@@ -369,6 +369,7 @@ class BlockSelector(object):
        self.update_subtitle()
        self.zoom_to_block()
        self.auto_scale()
+       self.apply_orientation()
        helpers.refresh_map()
        print("[INFO] Block applied.")
 
@@ -384,3 +385,17 @@ class BlockSelector(object):
         self.root.mainloop()
 
         return self.result
+
+    def apply_orientation(self):
+        """
+        Apply potrait or landscape orientation.
+        """
+
+        orientation = self.orientation.get()
+
+        print("[INFO] Orientation: {}".format(orientation))
+
+        if orientation == "Portrait":
+            helpers.apply_layout("portrait")
+        elif orientation == "Landscape":
+            helpers.apply_layout("landscape")

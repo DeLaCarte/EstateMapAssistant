@@ -103,6 +103,55 @@ def get_layout_element(element_name):
 
     return None
 
+def set_map_frame():
+    """
+    Resize and reposition the map frame.
+    """
+
+    for element in arcpy.mapping.ListLayoutElements(
+        globals.mxd,
+        "DATAFRAME_ELEMENT"):
+
+        if element.name == config.MAP_FRAME_NAME:
+
+            element.elementPositionX = x
+            element.elementPositionY = y
+            element.elementWidth = width
+            element.elementHeight = height
+
+            break
+
+def set_layout_elements(position_dict):
+    """
+    Move layout elements to their configured positions.
+
+    Parameters
+    ----------
+    position_dict : dict
+
+        Example:
+
+        {
+            "MAP_TITLE": (1.2, 18.8),
+            "LEGEND": (21.6, 1.2)
+        }
+    """
+
+    for element_name, (x, y) in position_dict.items():
+
+        element = get_layout_element(element_name)
+
+        if element is None:
+            print(
+                "[WARNING] Layout element not found: {}".format(
+                    element_name
+                )
+            )
+            continue
+
+        element.elementPositionX = x
+        element.elementPositionY = y
+
 
 # ============================================================
 # DATA FRAME
@@ -228,3 +277,12 @@ def auto_scale():
     print("[INFO] Rounded Scale: {}".format(rounded_scale))
 
     refresh_map()
+
+def apply_layout(layout_name):
+    """
+    Apply layout positions.
+    """
+
+    print("[INFO] Applying {} layout...".format(layout_name))
+
+    # TODO
